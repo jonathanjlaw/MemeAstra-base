@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | MemeAstra</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"
+    lang="en" xmlns:th="http://www.thymeleaf.org">
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: hwb(0 0% 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            max-width: 400px;
+            padding: 20px;
+            width: 100%;
+            position: relative;
+            text-align: center;
+        }
+
+        /* Logo Styles */
+        .logo img {
+            max-width: 150px; /* Adjust size of logo */
+            margin-bottom: 20px;
+        }
+
+        /* Login Form Styles */
+        .login-form-wrapper {
+            position: relative;
+            z-index: 1; /* Ensures the form is above the outline */
+        }
+
+        .login-form {
+            background: hsl(0, 0%, 10%);
+            padding: 40px; /* Inner padding for form content */
+            border-radius: 8px; /* Rounded corners for the form */
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            color: rgb(175, 175, 175);
+            width: 100%; /* Full width of container */
+            max-width: 400px; /* Independent form size */
+            position: relative; /* Position inside the wrapper */
+        }
+
+        .login-form-wrapper::before {
+            content: "";
+            position: absolute;
+            top: -3px; /* Space above the animation box */
+            left: -3px; /* Space to the left */
+            right: -3px; /* Space to the right */
+            bottom: -3px; /* Space below */
+            border-radius: 12px; /* Match or differ from the form's radius */
+            background: linear-gradient(120deg, rgba(98, 0, 234, 1), rgba(0, 140, 234, 1), rgba(98, 0, 234, 1));
+            background-size: 200% 200%;
+            animation: border-shine 2s linear infinite;
+            z-index: -1; /* Keeps it behind the login form */
+        }
+
+        .login-form h1 {
+            margin-bottom: 20px;
+            color: rgb(182, 182, 182);
+        }
+
+        /* Input Field Styles */
+        .form-group input {
+            border-radius: 4px;
+            background-color: #0b0b0b; /* Charcoal grey background */
+            color: white; /* White text */
+            padding: 10px;
+            border: none; /* Remove default border */
+        }
+
+        .form-group input::placeholder {
+            color: #ccc; /* Light grey placeholder text */
+        }
+
+        .form-group input:focus {
+            outline: none; /* Remove focus outline */
+            border: 2px solid rgb(98, 0, 234); /* Add a border on focus */
+        }
+
+        /* Button Styles */
+        .btn-primary {
+            background-color: transparent;
+            border: 2px solid rgb(98, 0, 234);
+            border-radius: 50px; /* Oval shape */
+            width: 120px; /* Button width */
+            height: 60px; /* Button height */
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: rgb(98, 0, 234); /* Hover background color */
+            color: white; /* Keep text white */
+        }
+
+        /* Shine Animation - Outline Behind Form */
+        @keyframes border-shine {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Footer Text */
+        .footer-text {
+            margin-top: 20px;
+            font-size: 20px;
+            color: grey;
+            text-align: center;
+        }
+
+        .footer-text span {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="container">
+        <!-- Logo Section -->
+        <div class="logo">
+            <img src="/IMG_2061.jpg" alt="Logo">
+        </div>
+
+        <!-- Login Form -->
+        <div class="login-form-wrapper">
+            <div class="login-form">
+                <h1>LOGIN</h1>
+                <form action="/login" method="post">
+                    <!-- Username Field -->
+                    <div class="form-group">
+                        <label for="username">Email or Handle</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            class="form-control" 
+                            placeholder="Email or Handle" 
+                            required />
+                    </div>
+                    <!-- Password Field -->
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-control" 
+                            placeholder="Password" 
+                            required />
+                    </div>
+                    <!-- Submit Button -->
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Log In</button>
+                    </div>
+                    <!-- Signup Link -->
+                    <div class="form-group">
+                        <span>Don't have an account? <a href="/signup" style="color: rgb(0, 140, 234);">Signup</a></span>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-text">
+            From <span>VALCRAN</span>
+        </div>
+    </div>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+</body>
+</html>

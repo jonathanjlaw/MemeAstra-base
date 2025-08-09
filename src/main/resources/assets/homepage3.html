@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home</title>
+    <link rel="stylesheet" type="text/css" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" />
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            /* Required for positioning the overlay */
+        }
+
+        .sidebar {
+            width: 230px;
+            background-color: #000000;
+            padding: 20px;
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            color: #ffffff;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background-color: #333;
+            color: #e0e0e0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            background-color: #555;
+        }
+
+        /* Sidebar Button Styling */
+        .sidebar .btn {
+            display: flex;
+            align-items: center;
+            /* Remove width to make button size fit content */
+            width: auto;
+            /* Adjust padding to control space around the text */
+            padding: 8px 12px;
+            /* Vertical and horizontal padding */
+            color: #ffffff;
+            background-color: transparent;
+            border: 1.5px solid #ffffff;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+            /* Optional: Add some minimum width if you want buttons to have a certain minimum size */
+            min-width: 150px;
+            /* Adjust as needed */
+        }
+
+        .sidebar .btn:hover {
+            background-color: rgb(255, 255, 255);
+            border: 1.5px solid #ffffff;
+            color: hsl(0, 0%, 0%);
+        }
+
+        .sidebar .btn i {
+            margin-right: 10px;
+            /* Space between icon and text */
+            font-size: 18px;
+            /* Adjust icon size */
+        }
+
+        .sidebar .btn:hover {
+            background-color: hsl(0, 0%, 100%);
+        }
+
+        .main-content {
+            margin-left: 300px;
+            /* Increased margin to create a larger gap */
+            margin-right: 300px;
+            /* Increased margin to create a larger gap */
+            padding: 20px;
+            width: calc(100% - 300px);
+            /* Adjusted width to accommodate the new margin */
+            overflow-y: auto;
+            position: relative;
+            /* Required for positioning the overlay */
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 20px;
+        }
+
+        .profile-header img {
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            margin-right: 20px;
+        }
+
+       
+
+        .profile-header h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #ffffff;
+        }
+
+        .post-form {
+            background-color: #1f1f1f;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .post-form input[type="file"] {
+            margin-bottom: 10px;
+        }
+
+        .post-content {
+            position: relative;
+            display: inline-block;
+        }
+
+        .post-content img {
+            display: block;
+            width: 100%;
+            /* Adjust as needed */
+            height: auto;
+            /* Maintain aspect ratio */
+        }
+
+
+
+        .timeline-image-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .timeline-image-container img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .timeline-text-overlay {
+            position: absolute;
+            bottom: 10px;
+            /* Adjust this value as needed */
+            left: 10px;
+            /* Adjust this value as needed */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            color: white;
+            background-color: rgba(0, 0, 0, 0);
+            /* Semi-transparent background */
+            padding: 5px;
+            font-size: 16px;
+            /* Adjust font size as needed */
+            border-radius: 5px;
+            width: calc(100% - 20px);
+            /* Fit the overlay within the image, with padding */
+            text-align: center;
+            /* Center the text */
+        }
+
+
+
+        .text-overlay {
+            position: absolute;
+            color: white;
+            /* Text color */
+            font-size: 24px;
+            /* Font size */
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7);
+            /* Text shadow for readability */
+            padding: 10px;
+            /* Padding around the text */
+            border-radius: 5px;
+            /* Optional: rounded corners */
+            max-width: 90%;
+            /* Prevent overflow */
+            box-sizing: border-box;
+            /* Include padding in width */
+            word-wrap: break-word;
+            /* Wrap long words */
+            white-space: normal;
+            /* Allow text to wrap */
+            left: 50%;
+            /* Center horizontally */
+            top: 50%;
+            /* Center vertically */
+            transform: translate(-50%, -50%);
+            /* Adjust for centering */
+            pointer-events: none;
+            /* Allow clicks to pass through */
+        }
+
+
+
+        /* Post Styling */
+        .post {
+            position: relative;
+            /* Required for positioning the text overlay */
+            background-color: #1f1f1f;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .post img {
+            width: 100%;
+            border-radius: 5px;
+        }
+
+        .post .text-overlay {
+            position: absolute;
+            bottom: 10px;
+            /* Adjust this value to position the text as needed */
+            left: 10px;
+            /* Adjust this value to position the text as needed */
+            color: white;
+            font-size: 24px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.5);
+            /* Optional: Adds a background behind the text for better readability */
+            padding: 5px;
+            border-radius: 5px;
+            /* Optional: Rounded corners for the text background */
+        }
+
+
+        /* Trending Memes Section */
+        .trending-section {
+            background-color: #1f1f1f;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .trending-posts {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+        }
+
+        .trending-posts .post {
+            background-color: #2a2a2a;
+            padding: 10px;
+            border-radius: 5px;
+            width: 150px;
+        }
+
+        .trending-posts .post img {
+            width: 100%;
+            border-radius: 5px;
+        }
+
+        /* Categories Section */
+        .categories-section {
+            background-color: #1f1f1f;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+        }
+
+        .category-btn {
+            background-color: #333;
+            color: #e0e0e0;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+            text-decoration: none;
+            flex: 1;
+        }
+
+        .category-btn:hover {
+            background-color: #444;
+        }
+
+        /* Popular Memes of the Week Section */
+        .popular-week-section {
+            background-color: #1f1f1f;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .popular-memes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .popular-memes .post {
+            background-color: #2a2a2a;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .popular-memes .post img {
+            width: 100%;
+            border-radius: 5px;
+        }
+
+        /* Suggested Memes Section */
+        .suggestions-section {
+            background-color: #1f1f1f;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .suggested-posts {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .suggested-posts .post {
+            background-color: #2a2a2a;
+            padding: 10px;
+            border-radius: 5px;
+            width: 150px;
+        }
+
+        .suggested-posts .post img {
+            width: 100%;
+            border-radius: 5px;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-bar .form-control {
+            border-radius: 5px;
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        .btn-like,
+        .btn-share {
+            background-color: #333;
+            color: #e0e0e0;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-like:hover,
+        .btn-share:hover {
+            background-color: #444;
+        }
+
+        /* Timeline Section */
+        .posts-timeline {
+            margin-top: 20px;
+        }
+
+        /* Overlay */
+        .overlay {
+            display: none;
+            /* Hidden by default */
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            /* Center it by translating back half of its width and height */
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            /* Optional: Add some padding */
+            border-radius: 8px;
+            /* Optional: Add rounded corners */
+            z-index: 1000;
+        }
+
+        .overlay .container {
+            background-color: #1f1f1f;
+            padding: 20px;
+            border-radius: 8px;
+            /*box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);*/
+            box-shadow: 0 0 20px rgb(0, 0, 0);
+            /* Shadow effect for container */
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .overlay h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .overlay input[type="file"],
+        .overlay input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+            border: none;
+        }
+
+        #file-input {
+            width: 96%;
+        }
+
+        #text-input {
+            width: 96%;
+        }
+
+        #genre-input {
+            width: 96%;
+        }
+
+        .overlay .image-preview {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            height: 300px;
+            background-color: #333;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .overlay .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .overlay .text-overlay {
+            position: absolute;
+            color: white;
+            font-size: 24px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+            text-align: center;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .overlay button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #6200ea;
+            color: white;
+            font-size: 18px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .overlay button:hover {
+            background-color: #3700b3;
+        }
+
+        /* Hide the overlay when clicking outside of it */
+        .overlay-close,
+        .close-nova-overlay {
+            position: fixed;
+            /* Fixed positioning to stay in the viewport */
+            top: 17%;
+            /* Center vertically */
+            right: 35%;
+            /* Center horizontally */
+            transform: translate(50%, -50%);
+            /* Adjust positioning to center the element */
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            z-index: 1000;
+            /* Ensure it is on top of other content */
+        }
+
+        /* Enlarged Purple Post Button */
+        .btn-purple {
+            background-color: rgb(98, 0, 234);
+            color: white;
+            font-weight: bold;
+            padding: 15px 30px;
+            /* Increased padding for a larger button */
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            /* Larger font size */
+            cursor: pointer;
+        }
+
+        .btn-purple:hover {
+            background-color: #3700b3;
+        }
+
+        /* Overlay Leaderboard Styles */
+        #overlay-leaderboard .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #121212;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #overlay-leaderboard h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-family: 'Arial Black', sans-serif;
+            color: #6200ea;
+        }
+
+        .leaderboard-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: #28005f;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .placement {
+            font-size: 24px;
+            font-weight: bold;
+            color: #6200ea;
+            margin-right: 15px;
+        }
+
+        .meme-details {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .meme-creator {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .creator-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .meme-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .meme-pic {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 8px;
+        }
+
+
+
+
+        .like-ratio {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #a0a0a0;
+        }
+
+        .upvotes {
+            font-weight: bold;
+            color: hsl(265, 100%, 50%);
+        }
+
+        .like-divider {
+            margin: 0 5px;
+            color: #888;
+        }
+
+        .downvotes {
+            font-weight: bold;
+            color: #888;
+        }
+
+        .profile-header {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-header img {
+            width: 100px;
+            /* Adjust size as needed */
+            height: 100px;
+            /* Adjust size as needed */
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+            /* Optional: Add border for better visibility */
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100px;
+            /* Same as img width */
+            height: 100px;
+            /* Same as img height */
+            border-radius: 50%;
+            background: linear-gradient(135deg, hsl(265, 100%, 50%), hsl(265, 100%, 50%));
+            /* Gradient colors */
+            z-index: 0;
+            opacity: 0.5;
+            /* Adjust opacity to control the gradient's visibility */
+            pointer-events: none;
+            /* Ensures the gradient does not interfere with interactions */
+        }
+
+        .profile-header h1 {
+            margin-top: 10px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <img src="@{/IMG_1658.jpg}" alt="Logo">
+        </div>
+        <!--  <button class="btn" id="btn-home"><i class="fas fa-home"></i>Home</button>  -->
+        <button class="btn" id="btn-explore"><i class="fas fa-earth"></i>Explore</button>
+        <button class="btn" id="btn-profile"><i class="fas fa-user"></i>Profile</button>
+        <button class="btn" id="btn-settings"><i class="fas fa-gears"></i>Settings</button>
+        <button class="btn" id="btn-premium"><i class="fas fa-circle-check"></i>Premium</button>
+        <button class="btn" id="btn-nova-ai"><i class="fas fa-star"></i>Nova</button>
+        <button class="btn" id="btn-leaderboard"><i class="fas fa-trophy"></i>Leaderboard</button>
+        <a class="btn" th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="profile-header">
+            <img src="https://pbs.twimg.com/media/GWrCSrhWQAADUwp?format=jpg&name=medium" alt="Profile Image" />
+            <h1 th:text="'Hello, ' + ${firstName}">Hello, Guest</h1>
+        </div>
+        <button id="show-overlay" class="btn btn-purple">
+            <i class="fas fa-upload"></i> Post
+        </button>
+
+
+        <!-- Overlay for Creating Memes -->
+        <div id="overlay" class="overlay">
+            <div class="container">
+                <span class="overlay-close" data-overlay="overlay">&times;</span>
+
+                <h1>Create Meme</h1>
+                <!-- Dropdown Menu for Positioning Text Overlay -->
+                <div class="form-group">
+                    <button class="btn" id="btn-advanced"><i class="fas fa-cube"></i> Advanced Studio</button>
+                    <label for="position-select">Text Position:</label>
+                    <select id="position-select" class="form-control">
+                        <option value="center">Center</option>
+                        <option value="top">Top</option>
+                        <option value="bottom">Bottom</option>
+                    </select>
+                </div>
+                <!-- Preview of the image with text overlay -->
+                <div class="image-preview" id="image-preview" contenteditable="true">
+                    <img id="preview-img" src="" alt="Paste template here or upload below" />
+                    <div id="text-overlay" class="text-overlay"></div>
+                </div>
+
+                <form action="/posts/upload" method="post" enctype="multipart/form-data">
+                    <textarea id="text-input" name="text" rows="5" cols="40" placeholder="Enter your meme text here"
+                        required
+                        style="background-color: rgb(51, 51, 51); color: white; resize: none; font-size: 18px; height: 60px;"></textarea><br>
+
+                    <input type="hidden" name="handle" th:value="${handle}">
+
+                    <div class="form-group">
+                        <input type="file" name="media" id="file-input" accept="image/*,video/*" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="genre">Select Genre:</label>
+                        <select name="genre" id="genre" required>
+                            <option value="">Select a genre</option>
+                            <option value="Gaming">Gaming</option>
+                            <option value="Movies">Movies</option>
+                            <option value="Space">Space</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Tech">Tech</option>
+                            <!-- Add more genres as needed -->
+                        </select>
+                    </div>
+
+                    <button type="submit">Post Meme</button>
+                </form>
+            </div>
+        </div>
+</body>
+
+
+<!-- Profile Overlay -->
+<div id="overlay-profile" class="overlay">
+    <div class="container">
+        <span class="overlay-close" data-overlay="overlay-profile">&times;</span>
+        <h1>Profile</h1>
+        <!-- Add content for user profile, whether its the local user or another registered user -->
+    </div>
+</div>
+
+
+<!-- Trending Memes Section -->
+<div class="trending-section">
+    <h2>Trending Memes</h2>
+    <div class="trending-posts" id="trending-posts">
+        <!-- Trending posts will be loaded here -->
+    </div>
+</div>
+
+
+<!-- Popular Memes of the Week Section -->
+<div class="popular-week-section">
+    <h2>Popular Memes of the Week</h2>
+    <div class="popular-memes" id="popular-memes">
+        <!-- Example of a meme -->
+        <img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwww.dailyfunnyquote.com%2Fwp-content%2Fuploads%2F2019%2F02%2F30-Funniest-Memes-of-All-Time-21.jpg&f=1&nofb=1"
+            alt="Funny Meme" style="width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px;">
+        <!-- Add more memes as needed -->
+    </div>
+</div>
+
+<!-- Suggested Memes Section -->
+<div class="suggestions-section">
+    <h2>Suggested Memes</h2>
+    <div class="suggested-posts" id="suggested-posts">
+        <img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwww.dailyfunnyquote.com%2Fwp-content%2Fuploads%2F2019%2F02%2F30-Funniest-Memes-of-All-Time-21.jpg&f=1&nofb=1"
+            alt="Funny Meme" style="width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px;">
+        <!-- Add more suggested memes -->
+    </div>
+</div>
+
+<div id="overlay-leaderboard" class="overlay">
+    <div class="container">
+        <span class="overlay-close" data-overlay="overlay-leaderboard">&times;</span>
+        <h1>Leaderboard</h1>
+        <div class="leaderboard-content">
+            <div th:if="${#lists.isEmpty(topPosts)}">
+                <p>No posts available.</p>
+            </div>
+            <div th:each="entry, iterStat : ${topPosts}" class="leaderboard-item">
+                <div class="placement">#<span th:text="${iterStat.index + 1}"></span></div>
+                <div class="meme-details">
+                    <div class="meme-creator">
+                        <img src="/path/to/default-profile-pic.jpg" alt="Profile Picture" class="profile-pic">
+                        <span class="creator-name" th:text="${entry.userId}">Creator Name</span>
+                    </div>
+                    <div class="meme-text">
+                        <p th:text="${entry.postTitle}">Post Title</p>
+                    </div>
+                    <div class="like-ratio">
+                        <span class="upvotes" th:text="${entry.likesCount}">0</span> likes
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<!-- Overlay for Nova -->
+<div id="overlay-nova" class="overlay">
+    <div class="container">
+        <span class="overlay-close" data-overlay="overlay-nova">&times;</span>
+        <h1>Nova</h1>
+        <div class="image-preview" id="image-preview">
+            <img id="preview-img" src="" alt="" />
+            <div id="text-overlay" class="text-overlay"></div>
+        </div>
+        <input type="text" id="nova-prompt" placeholder="Ask Nova" />
+        <button id="nova-submit">Generate Image</button>
+        <div id="nova-image-container" style="display:none;">
+            <img id="nova-image" src="" alt="Generated Image" />
+        </div>
+    </div>
+</div>
+
+<!-- Overlay for Profile -->
+<div id="overlay-profile" class="overlay">
+    <div class="container">
+        <span class="overlay-close" data-overlay="overlay-profile">&times;</span>
+        <h1>Nova</h1>
+        <div class="image-preview" id="image-preview">
+            <img id="preview-img" src="" alt="" />
+            <div id="text-overlay" class="text-overlay"></div>
+        </div>
+        <input type="text" id="nova-prompt" placeholder="Ask Nova" />
+        <button id="nova-submit">Generate Image</button>
+        <div id="nova-image-container" style="display:none;">
+            <img id="nova-image" src="" alt="Generated Image" />
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Overlay for Settings -->
+<div id="overlay-settings" class="overlay">
+    <div class="container">
+        <span class="overlay-close" data-overlay="overlay-settings">×</span>
+        <h1>Account Settings</h1>
+        <form id="changePasswordForm">
+            <label for="currentPassword">Current Password</label>
+            <input type="password" id="currentPassword" name="currentPassword" placeholder="Current Password" required>
+            <br>
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" name="newPassword" placeholder="New Password" required>
+            <br>
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm Password" required>
+            <br>
+            <button type="submit" class="btn">Save Changes</button>
+        </form>
+        <div id="passwordChangeStatus"></div>
+    </div>
+</div>
+
+
+
+<!-- Overlay for Premium -->
+<div id="overlay-premium" class="overlay">
+    <div class="container">
+        <span class="overlay-close" data-overlay="overlay-premium">&times;</span>
+        <h1>Premium</h1>
+        <div class="image-preview" id="image-preview">
+            <img id="preview-img" src="" alt="" />
+            <div id="text-overlay" class="text-overlay"></div>
+        </div>
+        <p>Get access to exclusive features by upgrading to a premium membership.</p>
+        <button id="premium-upgrade">Upgrade Now</button>
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Categories Section -->
+<div class="categories-section">
+    <h2>All Memes</h2>
+    <div class="categories">
+        <a href="/posts/genre/Gaming" class="category-btn">Gaming</a>
+        <a href="/posts/genre/Movies" class="category-btn">Movies</a>
+        <a href="/posts/genre/Space" class="category-btn">Space</a>
+        <a href="/posts/genre/Sports" class="category-btn">Sports</a>
+        <a href="/posts/genre/Tech" class="category-btn">Tech</a>
+        <a href="/posts/genre/None" class="category-btn">None</a>
+    </div>
+</div>
+<div class="timeline-section">
+    <div class="timeline-posts" id="timelinePosts">
+        <!-- Iterate over posts -->
+        <div th:each="post : ${posts}" class="post" data-id="${post.id}"
+            data-image="@{/posts/image/{id}(id=${post.id})}" , data-likes="${post.likes}"
+            ,onclick="incrementView(${post.id})">
+            <p th:text="${post.text}">Post content here</p>
+
+            <!-- Render the image if it exists -->
+            <div class="timeline-image-container" th:if="${post.media != null}">
+                <a th:href="@{/posts/view/{id}(id=${post.id})}" target="_blank">
+                    <img th:src="@{/posts/image/{id}(id=${post.id})}" alt="Post Image"
+                        style="max-width: 300px; max-height: 300px;">
+                </a>
+                <p class="timeline-text-overlay" th:text="${post.text}"></p>
+            </div>
+
+
+
+            <p th:text="'Posted by: ' + ${post.postedBy}">Posted by: user@example.com</p>
+            <p th:text="'Genre: ' + ${post.genre}">Genre: null</p>
+
+            <div th:if="${handle == post.postedBy}">
+                <a th:href="@{/posts/edit/{id}(id=${post.id})}">Edit</a>
+                <a th:href="@{/posts/delete/{id}(id=${post.id})}">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+
+
+
+    // JavaScript to handle showing and hiding overlays
+    $(document).ready(function () {
+        // Show Post overlay
+        $("#show-overlay").click(function () {
+            $("#overlay").show();
+        });
+
+        // Show specific overlays
+        $("#btn-home").click(function () {
+            $("#overlay-home").show();
+        });
+        $("#btn-explore").click(function () {
+            $("#overlay-explore").show();
+        });
+        $("#btn-profile").click(function () {
+            $("#overlay-profile").show();
+        });
+        $("#btn-settings").click(function () {
+            $("#overlay-settings").show();
+        });
+        $("#btn-premium").click(function () {
+            $("#overlay-premium").show();
+        });
+        $("#btn-nova-ai").click(function () {
+            $("#overlay-nova").show();
+        });
+
+        $("#btn-leaderboard").click(function () {
+
+            $("#overlay-leaderboard").show();
+        });
+
+        $(".overlay-close").click(function () {
+
+            $("#overlay-leaderboard").hide();
+        });
+
+        $(".overlay-close").click(function () {
+
+            $("#overlay-premium").hide();
+        });
+
+        $(".overlay-close").click(function () {
+
+            $("#overlay-nova").hide();
+        });
+
+        $(".overlay-close").click(function () {
+
+            $("#overlay").hide();
+        });
+
+        $(".overlay-close").click(function () {
+
+            $("#overlay-settings").hide();
+        });
+
+        $(".overlay-close").click(function () {
+
+            $("#overlay-profile").hide();
+        });
+
+        $('#changePasswordForm').submit(function (event) {
+            event.preventDefault();
+            var formData = $(this).serialize();
+
+            $.ajax({
+                type: 'POST',
+                url: '/users/changePassword',
+                data: formData,
+                success: function (response) {
+                    if (response.success) {
+                        $('#passwordChangeStatus').text('Password changed successfully.').css('color', 'green');
+                    } else {
+                        $('#passwordChangeStatus').text(response.message).css('color', 'red');
+                    }
+                },
+                error: function () {
+                    $('#passwordChangeStatus').text('An error occurred while changing password.').css('color', 'red');
+                }
+            });
+        });
+
+        // Like button functionality using AJAX
+        $('.like-button').click(function (event) {
+            event.preventDefault();
+            var postId = $(this).siblings('input[name="postId"]').val();
+            var button = $(this);
+            var likeCountElement = button.find('span');
+
+            $.ajax({
+                type: 'POST',
+                url: '/posts/like',
+                data: { postId: postId },
+                success: function (data) {
+                    if (data.success) {
+                        likeCountElement.text(data.newLikeCount); // Update the like count dynamically
+                        button.addClass('liked'); // Optionally add a "liked" class for styling
+                    } else {
+                        alert(data.message); // Show an error message if the like wasn't successful
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error when liking post:', error);
+                }
+            });
+        });
+
+
+
+
+
+        document.getElementById('btn-advanced').addEventListener('click', function () {
+            window.open('/advanced-studio', '_blank');
+        });
+
+        document.getElementById('file-input').addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            const previewArea = document.getElementById('image-preview');
+            const previewImg = document.getElementById('preview-img');
+            const textOverlay = document.getElementById('text-overlay');
+
+            if (file) {
+                // Clear previous preview
+                previewImg.style.display = 'none';
+                if (previewArea.querySelector('video')) {
+                    previewArea.querySelector('video').remove();
+                }
+
+                if (file.type.startsWith('video/')) {
+                    // Handle video file
+                    const videoElement = document.createElement('video');
+                    videoElement.controls = true;
+                    videoElement.style.width = '100%';
+                    videoElement.onloadedmetadata = function () {
+                        if (videoElement.duration > 60) {
+                            alert("Video must be under 60 seconds");
+                            event.target.value = ''; // Reset the file input
+                        } else {
+                            videoElement.play(); // Play the video if it's within the time limit
+                        }
+                    };
+
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        videoElement.src = e.target.result;
+                        previewArea.appendChild(videoElement);
+                    };
+                    reader.readAsDataURL(file);
+
+                } else if (file.type.startsWith('image/')) {
+                    // Handle image file
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        previewImg.src = e.target.result;
+                        previewImg.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+
+            }
+        });
+
+
+        document.getElementById('position-select').addEventListener('change', function () {
+            const position = this.value;
+            const textOverlay = document.getElementById('text-overlay');
+
+            // Resetting styles
+            textOverlay.style.top = ''; // Reset top
+            textOverlay.style.bottom = ''; // Reset bottom
+            textOverlay.style.left = '50%'; // Center horizontally
+            textOverlay.style.transform = 'translateX(-50%)'; // Center horizontally
+
+            // Set position based on selected value
+            if (position === 'top') {
+                textOverlay.style.top = '10px'; // Adjust as needed
+                textOverlay.style.transform = 'translateX(-50%)'; // Center horizontally
+            } else if (position === 'center') {
+                textOverlay.style.top = '50%'; // Center vertically
+                textOverlay.style.transform = 'translate(-50%, -50%)'; // Center both horizontally and vertically
+            } else if (position === 'bottom') {
+                textOverlay.style.bottom = '10px'; // Adjust as needed
+                textOverlay.style.transform = 'translateX(-50%)'; // Center horizontally
+            }
+        });
+
+
+
+        // Handle text input change for meme text overlay
+        document.getElementById('text-input').addEventListener('input', function (event) {
+            const text = event.target.value;
+            document.getElementById('text-overlay').textContent = text;
+            SwitchText_Creating();
+        });
+
+        // Close overlays
+        $(".overlay-close").click(function () {
+            $(this).closest(".overlay").hide();
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', (event) => {
+        const imagePreview = document.getElementById('image-preview');
+
+        imagePreview.addEventListener('paste', function (e) {
+            // Prevent the default action
+            e.preventDefault();
+
+            // Get the clipboard data
+            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            for (let index in items) {
+                const item = items[index];
+                if (item.kind === 'file') {
+                    const blob = item.getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        document.getElementById('preview-img').src = event.target.result;
+                        // Optionally, you could create a hidden input to send this image to the server
+                        const fileInput = document.getElementById('file-input');
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(new File([blob], "pastedImage.png", { type: blob.type }));
+                        fileInput.files = dataTransfer.files;
+                    };
+                    reader.readAsDataURL(blob);
+                    break; // Assuming we're only interested in the first image
+                }
+            }
+        });
+    });
+
+    function incrementView(postId) {
+        fetch(`/posts/incrementView?postId=${postId}`, {
+            method: 'POST',
+        }).then(response => {
+            if (response.ok) {
+                console.log(`Views incremented for post ${postId}`);
+            } else {
+                console.error('Failed to increment view count');
+            }
+        });
+    }
+
+</script>
+</body>
+
+</html>

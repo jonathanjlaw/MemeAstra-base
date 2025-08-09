@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link rel="stylesheet" type="text/css" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" />
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000000;
+            /* Set background to black */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo img {
+            max-width: 500px;
+            height: auto;
+        }
+
+        .signup-form {
+            background: hsl(0, 0%, 7%);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            color: #f8f9fa;
+            position: relative;
+            /* Ensure the form is the parent of the login link */
+        }
+
+        .signup-form h1 {
+            text-align: center;
+            color: #f8f9fa;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: #f8f9fa;
+        }
+
+        .form-group input {
+            border-radius: 4px;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+            color: #495057;
+            background-color: #ffffff;
+        }
+
+        .btn-success {
+            background-color: rgb(98, 0, 234);
+            color: #f8f9fa;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            /* Smaller button size */
+            font-size: 14px;
+            /* Smaller font size */
+        }
+
+        .btn-success:hover {
+            background-color: rgb(98, 0, 234);
+        }
+
+        .alert {
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .alert-info {
+            background-color: #17a3b800;
+            color: #ffffff;
+        }
+
+        .form-group a {
+            color: #0d6efd;
+        }
+
+        .form-group a:hover {
+            color: #0b5ed7;
+        }
+
+        .terms-label {
+            color: #f8f9fa;
+        }
+
+        .terms-label a {
+            color: #0d6efd;
+        }
+
+        .terms-label a:hover {
+            color: #0b5ed7;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 10px;
+            /* Add slight gap between buttons */
+        }
+
+        /* Additional CSS for the login link */
+        .login-link {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            color: #ffffff;
+            /* Set text color to red */
+            font-size: 14px;
+            /* Adjust font size if needed */
+            text-decoration: none;
+            /* Remove underline */
+        }
+
+        .login-link a {
+            color: rgb(0, 128, 255);
+        }
+
+        .login-link a:hover {
+            color: rgb(0, 65, 187);
+            /* Darker red on hover */
+        }
+    </style>
+
+    <title>Signup | MemeAstra</title>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="logo">
+            <img src="https://pbs.twimg.com/media/GcI9VuOXUAAm2TR?format=jpg&name=medium" alt="Logo" />
+        </div>
+
+        <div class="signup-form">
+            <h1>Signup</h1>
+            <div th:if="${param.success}">
+                <div class="alert alert-info">You've successfully signed up to MemeAstra!</div>
+            </div>
+        
+            <form id="signupForm" th:action="@{/signup}" th:object="${user}" method="post">
+                <!-- Step 1 -->
+                <div class="step active" id="step1">
+                    <div class="form-group">
+                        <label for="email" class="control-label">E-mail</label>
+                        <input id="email" class="form-control" th:field="*{email}" />
+                        <span id="email-availability" class="text-muted"></span>
+                        <p class="error-message" th:each="error : ${#fields.errors('email')}" th:text="${error}">
+                            Validation error</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="handle" class="control-label">Handle</label>
+                        <input id="handle" class="form-control" th:field="*{handle}" oninput="updateHandle()" />
+                        <span id="handle-availability" class="text-muted"></span>
+                        <p class="error-message" th:each="error : ${#fields.errors('handle')}" th:text="${error}">
+                            Validation error</p>
+                    </div>
+                    <div class="button-container">
+                        <button type="button" class="btn btn-success" onclick="nextStep()">Next</button>
+                    </div>
+                </div>
+        
+                <!-- Step 2 -->
+                <div class="step" id="step2">
+                    <div class="form-group">
+                        <label for="firstName" class="control-label">First name</label>
+                        <input id="firstName" class="form-control" th:field="*{firstName}" />
+                        <p class="error-message" th:each="error: ${#fields.errors('firstName')}" th:text="${error}">
+                            Validation error</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName" class="control-label">Last name</label>
+                        <input id="lastName" class="form-control" th:field="*{lastName}" />
+                        <p class="error-message" th:each="error : ${#fields.errors('lastName')}" th:text="${error}">
+                            Validation error</p>
+                    </div>
+                    <div class="button-container">
+                        <button type="button" class="btn btn-success" onclick="prevStep()">Back</button>
+                        <button type="button" class="btn btn-success" onclick="nextStep()">Next</button>
+                    </div>
+                </div>
+        
+                <!-- Step 3 -->
+                <div class="step" id="step3">
+                    <div class="form-group">
+                        <label for="password" class="control-label">Password</label>
+                        <input id="password" class="form-control" type="password" th:field="*{password}" />
+                        <p class="error-message" th:each="error : ${#fields.errors('password')}" th:text="${error}">
+                            Validation error</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword" class="control-label">Confirm password</label>
+                        <input id="confirmPassword" class="form-control" type="password" th:field="*{confirmPassword}" />
+                        <p class="error-message" th:each="error : ${#fields.errors('confirmPassword')}" th:text="${error}">
+                            Validation error</p>
+                    </div>
+                    <div class="button-container">
+                        <button type="button" class="btn btn-success" onclick="prevStep()">Back</button>
+                        <button type="button" class="btn btn-success" onclick="nextStep()">Next</button>
+                    </div>
+                </div>
+        
+                <!-- Step 4 -->
+                <div class="step" id="step4">
+                    <div class="form-group">
+                        <input id="terms" type="checkbox" th:field="*{terms}" />
+                        <label class="control-label terms-label" for="terms">
+                            I agree with the <a href="#">terms and conditions</a> for Signup.
+                        </label>
+                        <p class="error-message" th:each="error : ${#fields.errors('terms')}" th:text="${error}">
+                            Validation error</p>
+                    </div>
+                    <div class="button-container">
+                        <button type="button" class="btn btn-success" onclick="prevStep()">Back</button>
+                        <button type="submit" class="btn btn-success">Register</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="login-link">
+                <span>Have an account? <a href="/" th:href="@{/login}">Login</a></span>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" th:src="@{/webjars/jquery/3.6.0/jquery.min.js}"></script>
+    <script type="text/javascript" th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+    <script>
+        let currentStep = 1;
+    
+        function showStep(step) {
+            document.querySelectorAll('.step').forEach((stepElement) => {
+                stepElement.classList.remove('active');
+            });
+    
+            document.getElementById('step' + step).classList.add('active');
+        }
+    
+        function nextStep() {
+            currentStep++;
+            if (currentStep > 4) { // Now there are only 4 steps
+                currentStep = 4;
+            }
+            showStep(currentStep);
+        }
+    
+        function prevStep() {
+            currentStep--;
+            if (currentStep < 1) {
+                currentStep = 1;
+            }
+            showStep(currentStep);
+        }
+    
+        // Function to check both email and handle availability simultaneously
+        function checkAvailability() {
+            var email = $('#email').val();
+            var handle = $('#handle').val();
+    
+            if (email && handle) {
+                // Check email availability
+                $.ajax({
+                    type: 'POST',
+                    url: '/signup/check-email',
+                    data: JSON.stringify({ email: email }),
+                    contentType: "application/json",
+                    success: function (response) {
+                        if (response.available) {
+                            $('#email-availability').text('Email available').css('color', 'green');
+                        } else {
+                            $('#email-availability').text('Email already taken').css('color', 'red');
+                        }
+                    },
+                    error: function () {
+                        $('#email-availability').text('Error checking email').css('color', 'red');
+                    }
+                });
+    
+                // Check handle availability
+                $.ajax({
+                    type: 'POST',
+                    url: '/signup/check-handle',
+                    data: JSON.stringify({ handle: handle }),
+                    contentType: "application/json",
+                    success: function (response) {
+                        if (response.available) {
+                            $('#handle-availability').text('Handle available').css('color', 'green');
+                        } else {
+                            $('#handle-availability').text('Handle already taken').css('color', 'red');
+                        }
+                    },
+                    error: function () {
+                        $('#handle-availability').text('Error checking handle').css('color', 'red');
+                    }
+                });
+            } else {
+                if (!email) $('#email-availability').empty();
+                if (!handle) $('#handle-availability').empty();
+            }
+        }
+    
+        function updateHandle() {
+            const handleInput = document.getElementById('handle');
+            let value = handleInput.value;
+    
+            // If the input is empty, set it to '@'
+            if (value.length === 0) {
+                handleInput.value = '@';
+                return;
+            }
+    
+            // Check if the value starts with '@'
+            if (!value.startsWith('@')) {
+                handleInput.value = '@' + value.replace(/@/g, ''); // Prepend '@' and remove any additional '@'
+            } else {
+                // If it starts with '@', ensure no additional '@' is added
+                handleInput.value = value.charAt(0) + value.slice(1).replace(/@/g, '');
+            }
+            // Trigger availability check after handle update
+            checkAvailability();
+        }
+    
+        $(document).ready(function () {
+            $('#email, #handle').on('blur', checkAvailability);
+            // Also, trigger checkAvailability on form submit
+            $('#signupForm').on('submit', function(e) {
+                checkAvailability();
+                // If you want to prevent form submission until checks are complete, you can do so here
+                // e.preventDefault(); 
+            });
+        });
+    
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Studio</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        header {
+            text-align: center;
+            padding: 10px;
+            background-color: #121212;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+        header img {
+            max-height: 100px;
+        }
+        #main-content {
+            display: flex;
+            flex: 1;
+        }
+        #image-preview {
+            width: calc(100% - 300px);
+            height: 100%;
+            background-color: #121212;
+            position: relative;
+            overflow: hidden;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            flex: 1;
+            border: 1px solid #444;
+            cursor: crosshair;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        .text-overlay {
+            position: absolute;
+            color: #fff;
+            font-size: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 90%;
+            box-sizing: border-box;
+            word-wrap: break-word;
+            white-space: normal;
+            cursor: move;
+            background: rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            z-index: 10;
+        }
+        .text-overlay.selected {
+            border: 2px solid rgb(98, 0, 234);
+            box-shadow: 0 0 10px rgb(54, 0, 128);
+        }
+        .text-overlay .delete-btn,
+        .text-overlay .resize-btn {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #ff6f6f;
+            margin: 2px;
+        }
+        .text-overlay .resize-btn {
+            color: #ffcc00;
+        }
+        .side-menu {
+            width: 300px;
+            height: 100%;
+            background: #151515;
+            border-left: 2px solid #ddd;
+            box-shadow: -2px 0 10px rgba(74, 8, 8, 0.2);
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .side-menu h2 {
+            margin-top: 0;
+            color: #ffffff;
+        }
+        .side-menu .section {
+            margin-bottom: 20px;
+        }
+        .side-menu .section input,
+        .side-menu .section select,
+        .side-menu .section button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .side-menu .section button {
+            background-color: rgb(98, 0, 234);
+            color: #fff;
+            cursor: pointer;
+        }
+        .side-menu .section button:hover {
+            background-color: rgb(53, 0, 128);
+        }
+        .side-menu .slider {
+            width: 100%;
+        }
+        .enter-prompt {
+            position: absolute;
+            color: #ffcc00;
+            font-size: 16px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            display: none;
+            z-index: 20;
+        }
+        .layer-item {
+            background: #222;
+            color: #fff;
+            padding: 5px;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .layer-item button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #ff6f6f;
+            font-size: 14px;
+        }
+        .layer-item button:hover {
+            color: #ffcc00;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="https://pbs.twimg.com/media/GWLYegFXMAA9eQg?format=jpg&name=small" alt="Logo">
+    </header>
+    <div id="main-content">
+        <div id="image-preview">
+            <canvas id="drawingCanvas"></canvas>
+        </div>
+        <div class="side-menu">
+            <div class="section" id="layer-management">
+                <h2>Layer Management</h2>
+                <ul id="layer-list"></ul>
+            </div>
+            <div class="section">
+                <h2>Image Controls</h2>
+                <input type="file" id="imageLoader" name="imageLoader" />
+                <h2>Image Effects</h2>
+                <label for="imageFilter">Filter:</label>
+                <select id="imageFilter">
+                    <option value="">None</option>
+                    <option value="blur(5px)">Blur</option>
+                    <option value="grayscale(100%)">Grayscale</option>
+                    <option value="sepia(100%)">Sepia</option>
+                </select>
+                <h2>Adjustments</h2>
+                <label for="brightness">Brightness:</label>
+                <input type="range" id="brightness" min="0" max="200" value="100" class="slider">
+                <label for="contrast">Contrast:</label>
+                <input type="range" id="contrast" min="0" max="200" value="100" class="slider">
+                <label for="saturation">Saturation:</label>
+                <input type="range" id="saturation" min="0" max="200" value="100" class="slider">
+            </div>
+            <div class="section">
+                <h2>Text Overlay</h2>
+                <input type="text" id="textInput" placeholder="Enter text for overlay" />
+                <button id="add-text-overlay">Add Text Overlay</button>
+            </div>
+            <div class="section">
+                <h2>Text Customization</h2>
+                <label for="textColor">Text Color:</label>
+                <input type="color" id="textColor" value="#ffffff" />
+                <label for="fontSelector">Font:</label>
+                <select id="fontSelector">
+                    <option value="Arial">Arial</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Verdana">Verdana</option>
+                </select>
+                <label for="widthSlider">Font Size:</label>
+                <input type="range" min="10" max="100" value="20" class="slider" id="widthSlider">
+                <label for="textStroke">Text Stroke:</label>
+                <input type="color" id="textStroke" value="#000000">
+                <label for="textShadow">Text Shadow:</label>
+                <input type="color" id="textShadow" value="#000000">
+                <label for="textGradient">Gradient Fill:</label>
+                <input type="text" id="textGradient" placeholder="linear-gradient(to right, #ff7e5f, #feb47b)">
+                <label for="textOutline">Text Outline:</label>
+                <input type="text" id="textOutline" placeholder="2px solid #000000">
+            </div>
+            <div class="section">
+                <h2>Drawing Tools</h2>
+                <label for="brushSize">Brush Size:</label>
+                <input type="range" id="brushSize" min="1" max="100" value="5" class="slider">
+                <label for="brushColor">Brush Color:</label>
+                <input type="color" id="brushColor" value="#ff0000">
+                <button id="brushTool">Brush Tool</button>
+                <button id="eraserTool">Eraser Tool</button>
+            </div>
+            <div class="section">
+                <h2>Selection Tools</h2>
+                <button id="marqueeSelect">Marquee Select</button>
+                <button id="lassoSelect">Lasso Select</button>
+            </div>
+            <div class="section">
+                <h2>Transform Tools</h2>
+                <button id="freeTransform">Free Transform</button>
+            </div>
+            <div class="section">
+                <h2>Advanced Color Tools</h2>
+                <label for="colorPicker">Color Picker:</label>
+                <input type="color" id="colorPicker" value="#000000">
+                <label for="gradientPicker">Gradient Picker:</label>
+                <input type="text" id="gradientPicker" placeholder="linear-gradient(to right, #ff7e5f, #feb47b)">
+            </div>
+        </div>
+    </div>
+    <div class="enter-prompt" id="enter-prompt">Enter prompt to generate an image</div>
+
+    <script>
+        const imagePreview = document.getElementById('image-preview');
+        const imageLoader = document.getElementById('imageLoader');
+        const textInput = document.getElementById('textInput');
+        const addTextOverlayBtn = document.getElementById('add-text-overlay');
+        const layerList = document.getElementById('layer-list');
+        const brushSize = document.getElementById('brushSize');
+        const brushColor = document.getElementById('brushColor');
+        const textColor = document.getElementById('textColor');
+        const fontSelector = document.getElementById('fontSelector');
+        const widthSlider = document.getElementById('widthSlider');
+        const textStroke = document.getElementById('textStroke');
+        const textShadow = document.getElementById('textShadow');
+        const textGradient = document.getElementById('textGradient');
+        const textOutline = document.getElementById('textOutline');
+        const imageFilter = document.getElementById('imageFilter');
+        const brightness = document.getElementById('brightness');
+        const contrast = document.getElementById('contrast');
+        const saturation = document.getElementById('saturation');
+        const drawingCanvas = document.getElementById('drawingCanvas');
+        const ctx = drawingCanvas.getContext('2d');
+
+        let selectedOverlay = null;
+        let isDrawing = false;
+        let brushColorValue = '#ff0000';
+        let brushSizeValue = 5;
+
+        drawingCanvas.width = imagePreview.offsetWidth;
+        drawingCanvas.height = imagePreview.offsetHeight;
+
+        // Load image
+        imageLoader.addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    imagePreview.style.backgroundImage = `url(${e.target.result})`;
+                    drawingCanvas.width = imagePreview.offsetWidth;
+                    drawingCanvas.height = imagePreview.offsetHeight;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Add text overlay
+        addTextOverlayBtn.addEventListener('click', function () {
+            if (textInput.value.trim() !== '') {
+                const newOverlay = document.createElement('div');
+                newOverlay.className = 'text-overlay';
+                newOverlay.textContent = textInput.value;
+                newOverlay.id = 'overlay-' + Date.now();
+                newOverlay.style.fontFamily = fontSelector.value;
+                newOverlay.style.fontSize = widthSlider.value + 'px';
+                newOverlay.style.color = textColor.value;
+
+                newOverlay.addEventListener('mousedown', (e) => {
+                    if (e.target !== newOverlay) return;
+                    selectedOverlay = newOverlay;
+                    e.preventDefault();
+                    newOverlay.classList.add('selected');
+                });
+
+                newOverlay.addEventListener('mouseup', () => {
+                    newOverlay.classList.remove('selected');
+                });
+
+                newOverlay.draggable = true;
+                newOverlay.ondragstart = (e) => {
+                    e.dataTransfer.setData('text/plain', e.target.id);
+                };
+
+                newOverlay.addEventListener('dragend', (e) => {
+                    const rect = imagePreview.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    newOverlay.style.left = x + 'px';
+                    newOverlay.style.top = y + 'px';
+                });
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = '🗑';
+                deleteBtn.className = 'delete-btn';
+                newOverlay.appendChild(deleteBtn);
+
+                const resizeBtn = document.createElement('button');
+                resizeBtn.textContent = '↔️';
+                resizeBtn.className = 'resize-btn';
+                newOverlay.appendChild(resizeBtn);
+
+                resizeBtn.addEventListener('mousedown', initResize);
+                function initResize(e) {
+                    e.preventDefault();
+                    document.addEventListener('mousemove', resize);
+                    document.addEventListener('mouseup', stopResize);
+                }
+                function resize(e) {
+                    const newWidth = e.clientX - newOverlay.getBoundingClientRect().left;
+                    const newHeight = e.clientY - newOverlay.getBoundingClientRect().top;
+                    newOverlay.style.width = newWidth + 'px';
+                    newOverlay.style.height = newHeight + 'px';
+                }
+                function stopResize() {
+                    document.removeEventListener('mousemove', resize);
+                    document.removeEventListener('mouseup', stopResize);
+                }
+
+                deleteBtn.addEventListener('click', () => {
+                    newOverlay.remove();
+                    const layerItem = document.querySelector(`.layer-item[data-id="${newOverlay.id}"]`);
+                    if (layerItem) layerItem.remove();
+                });
+
+                imagePreview.appendChild(newOverlay);
+                addLayer(newOverlay);
+                textInput.value = '';
+            }
+        });
+
+        // Apply text customizations
+        function applyTextCustomizations(overlay) {
+            if (overlay) {
+                overlay.style.color = textColor.value;
+                overlay.style.fontFamily = fontSelector.value;
+                overlay.style.fontSize = widthSlider.value + 'px';
+                overlay.style.textShadow = `2px 2px 4px ${textShadow.value}`;
+                overlay.style.background = textGradient.value;
+                overlay.style.border = textOutline.value;
+            }
+        }
+
+        document.getElementById('applyChanges').addEventListener('click', function () {
+            if (selectedOverlay) {
+                applyTextCustomizations(selectedOverlay);
+            }
+        });
+
+        // Add layer to management list
+        function addLayer(textOverlay) {
+            const listItem = document.createElement('li');
+            listItem.textContent = textOverlay.textContent;
+            listItem.className = 'layer-item';
+            listItem.dataset.id = textOverlay.id;
+            listItem.innerHTML += `
+                <button class="toggle-visibility-btn">👁</button>
+                <button class="delete-layer-btn">🗑</button>
+            `;
+            layerList.appendChild(listItem);
+
+            listItem.querySelector('.toggle-visibility-btn').addEventListener('click', () => {
+                const overlay = document.getElementById(listItem.dataset.id);
+                overlay.style.display = overlay.style.display === 'none' ? 'block' : 'none';
+            });
+
+            listItem.querySelector('.delete-layer-btn').addEventListener('click', () => {
+                const overlay = document.getElementById(listItem.dataset.id);
+                overlay.remove();
+                listItem.remove();
+            });
+        }
+
+        // Apply image effects
+        imageFilter.addEventListener('change', function () {
+            updateImageAdjustments();
+        });
+
+        function updateImageAdjustments() {
+            const brightnessValue = brightness.value;
+            const contrastValue = contrast.value;
+            const saturationValue = saturation.value;
+            imagePreview.style.filter = `brightness(${brightnessValue}%) contrast(${contrastValue}%) saturate(${saturationValue}%) ${imageFilter.value}`;
+        }
+
+        brightness.addEventListener('input', updateImageAdjustments);
+        contrast.addEventListener('input', updateImageAdjustments);
+        saturation.addEventListener('input', updateImageAdjustments);
+
+        // Drawing Tools
+        document.getElementById('brushTool').addEventListener('click', function () {
+            drawingCanvas.addEventListener('mousedown', startDrawing);
+            drawingCanvas.addEventListener('mouseup', stopDrawing);
+            drawingCanvas.addEventListener('mousemove', draw);
+        });
+
+        document.getElementById('eraserTool').addEventListener('click', function () {
+            drawingCanvas.addEventListener('mousedown', startErasing);
+            drawingCanvas.addEventListener('mouseup', stopErasing);
+            drawingCanvas.addEventListener('mousemove', erase);
+        });
+
+        brushColor.addEventListener('input', function () {
+            brushColorValue = this.value;
+        });
+
+        brushSize.addEventListener('input', function () {
+            brushSizeValue = this.value;
+        });
+
+        function startDrawing(e) {
+            isDrawing = true;
+            ctx.lineWidth = brushSizeValue;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = brushColorValue;
+            ctx.beginPath();
+            ctx.moveTo(e.offsetX, e.offsetY);
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            ctx.lineTo(e.offsetX, e.offsetY);
+            ctx.stroke();
+        }
+
+        function startErasing(e) {
+            isDrawing = true;
+            ctx.lineWidth = brushSizeValue;
+            ctx.lineCap = 'round';
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.moveTo(e.offsetX, e.offsetY);
+        }
+
+        function stopErasing() {
+            isDrawing = false;
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.beginPath();
+        }
+
+        function erase(e) {
+            if (!isDrawing) return;
+            ctx.lineTo(e.offsetX, e.offsetY);
+            ctx.stroke();
+        }
+
+        // Placeholder functions for selection and transform tools
+        document.getElementById('marqueeSelect').addEventListener('click', function () {
+            // Implement marquee selection tool
+            alert('Marquee Select tool is not implemented yet.');
+        });
+
+        document.getElementById('lassoSelect').addEventListener('click', function () {
+            // Implement lasso selection tool
+            alert('Lasso Select tool is not implemented yet.');
+        });
+
+        document.getElementById('freeTransform').addEventListener('click', function () {
+            // Implement free transform tool
+            alert('Free Transform tool is not implemented yet.');
+        });
+    </script>
+</body>
+</html>

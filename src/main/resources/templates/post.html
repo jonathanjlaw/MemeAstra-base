@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Details</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Dark Mode Styling */
+        body.dark-mode {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        .post-details-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #1e1e1e;
+            border-radius: 8px;
+        }
+        .post-content img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+        .btn {
+            background-color: #333;
+            color: #e0e0e0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .btn:hover {
+            background-color: #555;
+        }
+        .image-container {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+        }
+        .timeline-text-overlay {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: white;
+            background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background for readability */
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            width: calc(100% - 20px); /* Fit the overlay within the image */
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <div class="post-details-container">
+        <div class="post-content">
+            <div class="image-container">
+                <img th:src="@{/posts/image/{id}(id=${post.id})}" alt="Post Image" />
+                <p class="timeline-text-overlay" th:text="${post.text}"></p>
+            </div>
+            <p>Genre: <span th:text="${post.genre}"></span></p>
+            <p>Posted by: <span th:text="${post.postedBy}"></span></p>
+            <p>Likes: <span th:text="${post.likes}"></span></p>
+        </div>
+
+        <div class="post-options">
+            <form action="/posts/like" method="post" style="display:inline;">
+                <input type="hidden" name="postId" th:value="${post.id}" />
+                <input type="hidden" name="email" th:value="${handle}" />
+                <button type="submit" class="btn">Like</button>
+            </form>
+
+            <button class="btn" onclick="copyLink()">Share</button>
+
+            <div th:if="${handle == post.postedBy}">
+                <a th:href="@{/posts/edit/{id}(id=${post.id})}" class="btn">Edit</a>
+                <a th:href="@{/posts/delete/{id}(id=${post.id})}" class="btn">Delete</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function copyLink() {
+            const postUrl = window.location.href; // Get the current URL
+            navigator.clipboard.writeText(postUrl).then(() => {
+                alert('Post link copied to clipboard!'); // Notify the user
+            }).catch(err => {
+                console.error('Could not copy text: ', err);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Meme</title>
+    <style>
+        body {
+            background-color: #121212; /* Dark background */
+            color: #ffffff; /* Light text color */
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh; /* Full viewport height */
+        }
+        .container {
+            text-align: center;
+            background-color: #1e1e1e; /* Dark container background */
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5); /* Subtle shadow */
+            width: 90%;
+            max-width: 400px; /* Max width for the container */
+        }
+        h1 {
+            color: #e0e0e0; /* Slightly lighter heading */
+            margin-bottom: 20px; /* Space below heading */
+        }
+        textarea {
+            width: 100%;
+            height: 50px; /* Shorter height for overlay */
+            background-color: #2a2a2a; /* Dark textarea */
+            color: #ffffff; /* Light text color */
+            border: none; /* No border */
+            border-radius: 4px;
+            padding: 10px;
+            resize: none; /* Disable resizing */
+            font-size: 14px; /* Font size */
+            outline: none; /* Remove outline */
+            position: relative;
+        }
+        textarea::placeholder {
+            color: #a9a9a9; /* Placeholder text color */
+        }
+        .character-counter {
+            font-size: 12px;
+            color: #a9a9a9; /* Grey text for counter */
+            margin-top: 5px; /* Space above the counter */
+            text-align: right; /* Align counter to the right */
+        }
+        button {
+            background-color: rgb(98, 0, 234); /* Purple button */
+            color: #ffffff; /* White text on button */
+            border: none;
+            border-radius: 4px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            width: 100%; /* Full width button */
+        }
+        button:hover {
+            background-color: rgb(48, 0, 115); /* Darker purple on hover */
+        }
+        a {
+            color: rgb(98, 0, 234); /* Purple link */
+            text-decoration: none;
+            margin-top: 10px;
+            display: inline-block;
+            font-size: 14px; /* Font size for link */
+        }
+        a:hover {
+            text-decoration: underline; /* Underline on hover */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Edit Meme</h1>
+        <form action="#" th:action="@{/posts/edit/{id}(id=${post.id})}" method="post">
+            <!-- Overlay Textarea -->
+            <div>
+                <textarea 
+    id="overlay-textarea"
+    name="text" 
+    maxlength="50" 
+    placeholder="Edit overlay" 
+    required 
+    th:text="${post.text != null ? post.text : ''}">
+</textarea>
+                <div class="character-counter" id="overlay-counter">50 characters remaining</div>
+            </div>
+
+            <!-- Caption Textarea -->
+            <div>
+                <textarea 
+    id="caption-textarea"
+    name="caption" 
+    placeholder="Edit caption" 
+    required 
+    th:text="${post.caption != null ? post.caption : ''}">
+</textarea>
+            </div>
+
+            <button type="submit">Update Meme</button>
+        </form>
+        <a href="/home">Cancel</a>
+    </div>
+
+    <script>
+        // JavaScript to handle live character count
+        const overlayTextarea = document.getElementById('overlay-textarea');
+        const overlayCounter = document.getElementById('overlay-counter');
+
+        overlayTextarea.addEventListener('input', function (e) {
+            const maxLength = e.target.maxLength;
+            const currentLength = e.target.value.length;
+            const remaining = maxLength - currentLength;
+
+            // Update the character counter
+            overlayCounter.textContent = `${remaining} characters remaining`;
+        });
+    </script>
+</body>
+</html>
